@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrashLink — Platform Daur Ulang Terpadu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #16a34a;
+      --primary-light: #dcfce7;
+      --primary-dark: #15803d;
+      --secondary: #dc2626;
+      --accent: #2563eb;
+      --dark: #0f172a;
+      --dark-light: #1e293b;
+      --gray-50: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-300: #cbd5e1;
+      --gray-400: #94a3b8;
+      --gray-500: #64748b;
+      --gray-600: #475569;
+      --gray-700: #334155;
+      --gray-800: #1e293b;
+      --gray-900: #0f172a;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border-radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-900);
+      line-height: 1.6;
+    }
+
+    .auth-container {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #16a34a 0%, #2563eb 100%);
+      z-index: 9999;
+    }
+
+    .auth-container.active {
+      display: flex;
+    }
+
+    .auth-wrapper {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .auth-card {
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 420px;
+      padding: 3rem 2rem;
+      animation: slideUp 0.4s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-logo {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .auth-logo h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.8rem;
+      color: var(--primary);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .auth-logo p {
+      color: var(--gray-500);
+      font-size: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    .auth-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 0.5rem;
+    }
+
+    .auth-subtitle {
+      color: var(--gray-500);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+      display: block;
+      font-weight: 600;
+      color: var(--gray-700);
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 0.875rem 1rem;
+      border: 2px solid var(--gray-200);
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
+      background: var(--gray-50);
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: white;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+    }
+
+    .form-input.error {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .error-message {
+      color: var(--danger);
+      font-size: 0.8rem;
+      margin-top: 0.4rem;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.875rem;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      margin-bottom: 1rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-secondary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .auth-divider {
+      text-align: center;
+      margin: 2rem 0;
+      color: var(--gray-400);
+      font-size: 0.85rem;
+    }
+
+    .auth-footer {
+      text-align: center;
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--gray-200);
+    }
+
+    .auth-footer p {
+      color: var(--gray-600);
+      font-size: 0.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .auth-link {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .auth-link:hover {
+      color: var(--primary-dark);
+    }
+
+    .switch-auth {
+      text-align: center;
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--gray-200);
+    }
+
+    .switch-auth-btn {
+      background: var(--gray-100);
+      color: var(--gray-700);
+      border: 2px solid var(--gray-200);
+      padding: 0.75rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .switch-auth-btn:hover {
+      background: var(--gray-200);
+      border-color: var(--gray-300);
+    }
+
+    .main-container {
+      display: none;
+    }
+
+    .main-container.active {
+      display: block;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: white;
+      border-bottom: 1px solid var(--gray-200);
+      padding: 1rem 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-wrapper {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-logo {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .nav-logo span {
+      color: var(--gray-900);
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .nav-btn {
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .nav-btn-logout {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .nav-btn-logout:hover {
+      background: #b91c1c;
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: var(--gray-100);
+      border-radius: 8px;
+    }
+
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .hero {
+      min-height: 80vh;
+      background: linear-gradient(135deg, #16a34a 0%, #2563eb 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 2rem;
+      text-align: center;
+    }
+
+    .hero-content {
+      max-width: 800px;
+      animation: slideUp 0.6s ease-out;
+    }
+
+    .hero h1 {
+      font-family: 'Poppins', sans-serif;
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      font-weight: 800;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      font-size: 1.1rem;
+      opacity: 0.95;
+      margin-bottom: 2rem;
+      max-width: 500px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-hero {
+      padding: 1rem 2rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-hero-primary {
+      background: white;
+      color: var(--primary);
+    }
+
+    .btn-hero-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .btn-hero-secondary {
+      background: transparent;
+      color: white;
+      border: 2px solid white;
+    }
+
+    .btn-hero-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateY(-3px);
+    }
+
+    .dashboard-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      border: 1px solid var(--gray-200);
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+      transform: translateY(-4px);
+    }
+
+    .card-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 1rem;
+    }
+
+    .card-value {
+      font-family: 'Poppins', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .card-subtitle {
+      color: var(--gray-500);
+      font-size: 0.9rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .form-section {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 3rem;
+    }
+
+    .form-section-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-submit {
+      background: var(--primary);
+      color: white;
+      padding: 0.875rem 2rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+    }
+
+    .btn-submit:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .table-section {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 3rem;
+      overflow-x: auto;
+    }
+
+    .table-title {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: var(--gray-100);
+    }
+
+    th {
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      color: var(--gray-700);
+      border-bottom: 2px solid var(--gray-200);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+    }
+
+    td {
+      padding: 1rem;
+      border-bottom: 1px solid var(--gray-200);
+      color: var(--gray-700);
+    }
+
+    tbody tr:hover {
+      background: var(--gray-50);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-success {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .badge-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-danger {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .btn-action {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-right: 0.5rem;
+    }
+
+    .btn-action-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-action-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-action-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-action-danger:hover {
+      background: #dc2626;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: var(--shadow-lg);
+      color: var(--gray-900);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      z-index: 10000;
+      max-width: 400px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.success {
+      border-left: 4px solid var(--primary);
+    }
+
+    .toast.error {
+      border-left: 4px solid var(--danger);
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 5000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 2rem;
+      max-width: 600px;
+      width: 90%;
+      box-shadow: var(--shadow-lg);
+      animation: slideUp 0.3s ease-out;
+    }
+
+    .modal-header {
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--gray-500);
+    }
+
+    .modal-close:hover {
+      color: var(--gray-900);
+    }
+
+    @media (max-width: 768px) {
+      .dashboard-grid,
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+      }
+
+      .btn-hero {
+        width: 100%;
+      }
+
+      nav {
+        padding: 1rem;
+      }
+
+      .nav-wrapper {
+        flex-direction: column;
+        gap: 1rem;
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN CUSTOMER -->
+  <div id="loginCustomerContainer" class="auth-container active">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <h1>♻️ TrashLink</h1>
+          <p>Platform Daur Ulang Terpadu</p>
+        </div>
+        <h2 class="auth-title">Masuk Sebagai Pelanggan</h2>
+        <p class="auth-subtitle">Kelola pickup sampah dan poin reward Anda dengan mudah.</p>
+        <form id="loginCustomerForm">
+          <div class="form-group">
+            <label class="form-label">Email atau Username</label>
+            <input type="text" id="customerLoginEmail" class="form-input" placeholder="nama@email.com" required>
+            <span class="error-message" id="customerLoginEmailError"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="customerLoginPassword" class="form-input" placeholder="••••••••" required>
+            <span class="error-message" id="customerLoginPasswordError"></span>
+          </div>
+          <button type="submit" class="btn btn-primary">Masuk</button>
+        </form>
+        <div class="switch-auth">
+          <p style="margin-bottom: 1rem; color: var(--gray-600); font-size: 0.9rem;">💡 Anda bagian dari staf? Masuk ke panel admin</p>
+          <button type="button" class="switch-auth-btn" onclick="switchToAdminLogin()">Masuk Sebagai Admin</button>
+        </div>
+        <div class="auth-footer">
+          <p>Belum punya akun?</p>
+          <p><a href="#" class="auth-link" onclick="switchToRegister(event)">Daftar Sekarang</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGIN ADMIN -->
+  <div id="loginAdminContainer" class="auth-container">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <h1>🔐 TrashLink</h1>
+          <p>Admin Panel</p>
+        </div>
+        <h2 class="auth-title">Masuk Sebagai Admin</h2>
+        <p class="auth-subtitle">Kelola operasional dan monitoring dalam satu dashboard.</p>
+        <form id="loginAdminForm">
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" id="adminLoginUsername" class="form-input" placeholder="admin123" required>
+            <span class="error-message" id="adminLoginUsernameError"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="adminLoginPassword" class="form-input" placeholder="••••••••" required>
+            <span class="error-message" id="adminLoginPasswordError"></span>
+          </div>
+          <button type="submit" class="btn btn-secondary">Masuk ke Panel</button>
+        </form>
+        <div class="switch-auth">
+          <p style="margin-bottom: 1rem; color: var(--gray-600); font-size: 0.9rem;">← Kembali ke login pelanggan</p>
+          <button type="button" class="switch-auth-btn" onclick="switchToCustomerLogin()">Masuk Sebagai Pelanggan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGISTER CUSTOMER -->
+  <div id="registerCustomerContainer" class="auth-container">
+    <div class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-logo">
+          <h1>♻️ TrashLink</h1>
+          <p>Platform Daur Ulang Terpadu</p>
+        </div>
+        <h2 class="auth-title">Daftar Akun Pelanggan</h2>
+        <p class="auth-subtitle">Mulai daur ulang dan kumpulkan poin reward hari ini.</p>
+        <form id="registerCustomerForm">
+          <div class="form-group">
+            <label class="form-label">Nama Lengkap</label>
+            <input type="text" id="registerName" class="form-input" placeholder="Nama Anda" required>
+            <span class="error-message" id="registerNameError"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" id="registerEmail" class="form-input" placeholder="nama@email.com" required>
+            <span class="error-message" id="registerEmailError"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <input type="text" id="registerUsername" class="form-input" placeholder="username" required>
+            <span class="error-message" id="registerUsernameError"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Nomor Telepon</label>
+            <input type="tel" id="registerPhone" class="form-input" placeholder="08xx xxxx xxxx" required>
+            <span class="error-message" id="registerPhoneError"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <input type="password" id="registerPassword" class="form-input" placeholder="••••••••" required>
+            <span class="error-message" id="registerPasswordError"></span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Konfirmasi Password</label>
+            <input type="password" id="registerPasswordConfirm" class="form-input" placeholder="••••••••" required>
+            <span class="error-message" id="registerPasswordConfirmError"></span>
+          </div>
+          <button type="submit" class="btn btn-primary">Daftar Akun</button>
+        </form>
+        <div class="auth-footer">
+          <p>Sudah punya akun?</p>
+          <p><a href="#" class="auth-link" onclick="switchToCustomerLogin(event)">Masuk di sini</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CUSTOMER DASHBOARD -->
+  <div id="customerDashboard" class="main-container">
+    <nav>
+      <div class="nav-wrapper">
+        <a href="#" class="nav-logo">♻️ TrashLink</a>
+        <div class="nav-menu">
+          <div class="user-info">
+            <div class="user-avatar" id="customerAvatar">U</div>
+            <div>
+              <strong id="customerDisplayName">User</strong>
+              <div style="font-size: 0.8rem; color: var(--gray-500);">Pelanggan</div>
+            </div>
+          </div>
+          <button class="nav-btn nav-btn-logout" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="hero">
+      <div class="hero-content">
+        <h1>Selamat Datang di TrashLink</h1>
+        <p>Bergabunglah dengan jutaan pengguna yang telah mengubah sampah menjadi poin reward. Daur ulang dengan cerdas, nikmati keuntungan yang berkelanjutan.</p>
+        <div class="hero-buttons">
+          <button class="btn-hero btn-hero-primary" onclick="scrollToForm()">Buat Permintaan Pickup</button>
+          <button class="btn-hero btn-hero-secondary" onclick="scrollToHistory()">Lihat Riwayat</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-container">
+      <div class="stats-grid" id="customerStatsGrid">
+        <div class="card">
+          <div class="card-title">💰 Poin Saya</div>
+          <div class="card-value" id="customerPoints">0</div>
+          <div class="card-subtitle">Total poin reward yang terkumpul</div>
+        </div>
+        <div class="card">
+          <div class="card-title">🎁 Nilai Tukar</div>
+          <div class="card-value" id="customerCashValue">Rp 0</div>
+          <div class="card-subtitle">1 Poin = Rp 10</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📦 Pickup Selesai</div>
+          <div class="card-value" id="customerPickupsDone">0</div>
+          <div class="card-subtitle">Total sampah yang sudah dikumpulkan</div>
+        </div>
+      </div>
+
+      <div id="pickupFormSection" class="form-section">
+        <h2 class="form-section-title">📝 Buat Permintaan Pickup</h2>
+        <form id="customerPickupForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Jenis Sampah</label>
+              <select id="wasteType" class="form-input" required>
+                <option value="">-- Pilih Jenis Sampah --</option>
+                <option value="Plastik">♻️ Plastik</option>
+                <option value="Kertas">📄 Kertas & Kardus</option>
+                <option value="Logam">🔩 Logam</option>
+                <option value="Kaca">🍾 Kaca</option>
+                <option value="Organik">🌱 Organik</option>
+                <option value="Elektronik">💻 Elektronik</option>
+                <option value="Campuran">🗑️ Campuran</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Berat Sampah (Kg)</label>
+              <input type="number" id="wasteWeight" class="form-input" placeholder="Contoh: 5" min="0.5" step="0.5" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Alamat Pickup</label>
+            <input type="text" id="pickupAddress" class="form-input" placeholder="Jalan/RT/RW, Kelurahan, Kecamatan, Kota" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Catatan Tambahan (Opsional)</label>
+            <textarea id="pickupNotes" class="form-input" placeholder="Berikan informasi tambahan tentang sampah Anda..." rows="4"></textarea>
+          </div>
+          <button type="submit" class="btn-submit">Kirim Permintaan Pickup</button>
+        </form>
+      </div>
+
+      <div id="historySection" class="table-section">
+        <h2 class="table-title">📋 Riwayat Pickup</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID Pickup</th>
+              <th>Jenis Sampah</th>
+              <th>Berat</th>
+              <th>Alamat</th>
+              <th>Poin Diperoleh</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="customerHistoryBody">
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--gray-500);">
+                Belum ada riwayat pickup. Mulai dengan membuat permintaan pickup!
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="form-section">
+        <h2 class="form-section-title">💵 Tukarkan Poin dengan Uang Tunai</h2>
+        <p style="margin-bottom: 1.5rem; color: var(--gray-600);">
+          Tukarkan poin Anda dengan uang tunai melalui pertemuan langsung dengan petugas TrashLink. Minimal 1.000 poin untuk penukaran.
+        </p>
+        <button type="button" class="btn-submit" onclick="requestCashExchange()">💰 Tukarkan Poin Saya</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN DASHBOARD -->
+  <div id="adminDashboard" class="main-container" style="background: var(--gray-900); color: white;">
+    <nav style="background: var(--dark-light); border-bottom-color: var(--gray-700);">
+      <div class="nav-wrapper">
+        <a href="#" class="nav-logo" style="color: var(--primary);">
+          🔐 TrashLink<span style="color: white;"> Admin</span>
+        </a>
+        <div class="nav-menu">
+          <div class="user-info" style="background: var(--gray-700);">
+            <div class="user-avatar">A</div>
+            <div>
+              <strong>Admin Panel</strong>
+              <div style="font-size: 0.8rem; color: var(--gray-400);">Manajemen Operasional</div>
+            </div>
+          </div>
+          <button class="nav-btn nav-btn-logout" onclick="logout()">Logout</button>
+        </div>
+      </div>
+    </nav>
+
+    <div class="hero" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 30vh;">
+      <div class="hero-content">
+        <h1 style="font-size: 2.5rem;">Dashboard Admin TrashLink</h1>
+        <p>Kelola pickup, monitor poin, dan proses penukaran uang tunai pelanggan.</p>
+      </div>
+    </div>
+
+    <div class="dashboard-container" style="background: var(--gray-900);">
+      <div class="stats-grid" id="adminStatsGrid" style="background: var(--gray-900);">
+        <div class="card" style="background: var(--dark-light); border-color: var(--gray-700); color: white;">
+          <div class="card-title">📦 Pickup Pending</div>
+          <div class="card-value" id="adminPendingCount" style="color: var(--warning);">0</div>
+          <div class="card-subtitle">Menunggu konfirmasi</div>
+        </div>
+        <div class="card" style="background: var(--dark-light); border-color: var(--gray-700); color: white;">
+          <div class="card-title">📊 Total Poin Keluar</div>
+          <div class="card-value" id="adminTotalPoints" style="color: var(--primary);">0</div>
+          <div class="card-subtitle">Poin yang telah diberikan</div>
+        </div>
+        <div class="card" style="background: var(--dark-light); border-color: var(--gray-700); color: white;">
+          <div class="card-title">💰 Penukaran Pending</div>
+          <div class="card-value" id="adminCodCount" style="color: var(--secondary);">0</div>
+          <div class="card-subtitle">Menunggu pertemuan tunai</div>
+        </div>
+        <div class="card" style="background: var(--dark-light); border-color: var(--gray-700); color: white;">
+          <div class="card-title">⚖️ Total Berat Sampah</div>
+          <div class="card-value" id="adminTotalWeight" style="color: var(--accent);">0</div>
+          <div class="card-subtitle">Kg (kilogram)</div>
+        </div>
+      </div>
+
+      <div class="table-section" style="background: var(--dark-light); border-color: var(--gray-700); color: white;">
+        <h2 class="table-title" style="color: white; border-bottom-color: var(--primary);">📥 Manajemen Pickup Masuk</h2>
+        <table style="color: var(--gray-300);">
+          <thead>
+            <tr style="background: var(--gray-800);">
+              <th style="color: white;">Nama Pelanggan</th>
+              <th style="color: white;">Kontak & Alamat</th>
+              <th style="color: white;">Jenis Sampah</th>
+              <th style="color: white;">Berat</th>
+              <th style="color: white;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminPickupTableBody">
+            <tr>
+              <td colspan="5" style="text-align: center; padding: 2rem;">Tidak ada pickup pending. Sistem siaga.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-section" style="background: var(--dark-light); border-color: var(--gray-700); color: white;">
+        <h2 class="table-title" style="color: white; border-bottom-color: var(--primary);">💵 Manajemen Penukaran Tunai</h2>
+        <table style="color: var(--gray-300);">
+          <thead>
+            <tr style="background: var(--gray-800);">
+              <th style="color: white;">Waktu Req</th>
+              <th style="color: white;">Nama Pelanggan</th>
+              <th style="color: white;">Poin</th>
+              <th style="color: white;">Nominal Tunai</th>
+              <th style="color: white;">Keterangan</th>
+              <th style="color: white;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="adminCodTableBody">
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 2rem;">Kosong. Belum ada pengajuan penukaran dari pelanggan.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastNotification" class="toast"></div>
+
+  <script>
+    const appState = {
+      currentUser: null,
+      currentRole: 'customer',
+      users: [
+        { id: 1, name: 'Rangga Fakhri', email: 'rangga@gmail.com', username: 'rangga_fakhri', password: 'password123', phone: '082312345678', role: 'customer', points: 0, pickups: [] },
+        { id: 2, name: 'Siti Nurhaliza', email: 'siti@gmail.com', username: 'siti_nur', password: 'password456', phone: '083412345678', role: 'customer', points: 2500, pickups: [] }
+      ],
+      pickups: [],
+      codRequests: [],
+      adminCredentials: { username: 'admin123', password: 'trashlink123' }
+    };
+
+    function showToast(message, type = 'success') {
+      const toast = document.getElementById('toastNotification');
+      toast.textContent = message;
+      toast.className = `toast ${type}`;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+
+    function scrollToForm() {
+      document.getElementById('pickupFormSection')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function scrollToHistory() {
+      document.getElementById('historySection')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function switchToCustomerLogin(e) {
+      if (e) e.preventDefault();
+      document.getElementById('loginCustomerContainer').classList.add('active');
+      document.getElementById('loginAdminContainer').classList.remove('active');
+      document.getElementById('registerCustomerContainer').classList.remove('active');
+    }
+
+    function switchToAdminLogin() {
+      document.getElementById('loginCustomerContainer').classList.remove('active');
+      document.getElementById('loginAdminContainer').classList.add('active');
+      document.getElementById('registerCustomerContainer').classList.remove('active');
+    }
+
+    function switchToRegister(e) {
+      if (e) e.preventDefault();
+      document.getElementById('loginCustomerContainer').classList.remove('active');
+      document.getElementById('registerCustomerContainer').classList.add('active');
+    }
+
+    function clearErrors() {
+      document.querySelectorAll('.error-message').forEach(msg => msg.classList.remove('show'));
+      document.querySelectorAll('.form-input').forEach(input => input.classList.remove('error'));
+    }
+
+    document.getElementById('loginCustomerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      clearErrors();
+      const email = document.getElementById('customerLoginEmail').value.trim();
+      const password = document.getElementById('customerLoginPassword').value;
+      let isValid = true;
+
+      if (!email) {
+        document.getElementById('customerLoginEmailError').textContent = 'Email atau username harus diisi';
+        document.getElementById('customerLoginEmailError').classList.add('show');
+        document.getElementById('customerLoginEmail').classList.add('error');
+        isValid = false;
+      }
+      if (!password) {
+        document.getElementById('customerLoginPasswordError').textContent = 'Password harus diisi';
+        document.getElementById('customerLoginPasswordError').classList.add('show');
+        document.getElementById('customerLoginPassword').classList.add('error');
+        isValid = false;
+      }
+      if (!isValid) return;
+
+      const user = appState.users.find(u => (u.email === email || u.username === email) && u.password === password && u.role === 'customer');
+      if (!user) { showToast('❌ Email/Username atau password salah!', 'error'); return; }
+
+      appState.currentUser = user;
+      appState.currentRole = 'customer';
+      showToast(`✅ Selamat datang, ${user.name}!`, 'success');
+      document.getElementById('loginCustomerContainer').classList.remove('active');
+      document.getElementById('customerDashboard').classList.add('active');
+      updateCustomerDashboard();
+    });
+
+    document.getElementById('loginAdminForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      clearErrors();
+      const username = document.getElementById('adminLoginUsername').value.trim();
+      const password = document.getElementById('adminLoginPassword').value;
+      let isValid = true;
+
+      if (!username) {
+        document.getElementById('adminLoginUsernameError').textContent = 'Username harus diisi';
+        document.getElementById('adminLoginUsernameError').classList.add('show');
+        document.getElementById('adminLoginUsername').classList.add('error');
+        isValid = false;
+      }
+      if (!password) {
+        document.getElementById('adminLoginPasswordError').textContent = 'Password harus diisi';
+        document.getElementById('adminLoginPasswordError').classList.add('show');
+        document.getElementById('adminLoginPassword').classList.add('error');
+        isValid = false;
+      }
+      if (!isValid) return;
+
+      if (username === appState.adminCredentials.username && password === appState.adminCredentials.password) {
+        appState.currentUser = { name: 'Admin Panel', role: 'admin' };
+        appState.currentRole = 'admin';
+        showToast('✅ Login Admin Berhasil!', 'success');
+        document.getElementById('loginAdminContainer').classList.remove('active');
+        document.getElementById('adminDashboard').classList.add('active');
+        updateAdminDashboard();
+      } else {
+        showToast('❌ Username atau password admin salah!', 'error');
+      }
+    });
+
+    document.getElementById('registerCustomerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      clearErrors();
+      const name = document.getElementById('registerName').value.trim();
+      const email = document.getElementById('registerEmail').value.trim();
+      const username = document.getElementById('registerUsername').value.trim();
+      const phone = document.getElementById('registerPhone').value.trim();
+      const password = document.getElementById('registerPassword').value;
+      const passwordConfirm = document.getElementById('registerPasswordConfirm').value;
+      let isValid = true;
+
+      if (!name || name.length < 3) { document.getElementById('registerNameError').textContent = 'Nama minimal 3 karakter'; document.getElementById('registerNameError').classList.add('show'); isValid = false; }
+      if (!email || !email.includes('@')) { document.getElementById('registerEmailError').textContent = 'Email tidak valid'; document.getElementById('registerEmailError').classList.add('show'); isValid = false; }
+      if (appState.users.find(u => u.email === email)) { document.getElementById('registerEmailError').textContent = 'Email sudah terdaftar'; document.getElementById('registerEmailError').classList.add('show'); isValid = false; }
+      if (!username || username.length < 3) { document.getElementById('registerUsernameError').textContent = 'Username minimal 3 karakter'; document.getElementById('registerUsernameError').classList.add('show'); isValid = false; }
+      if (appState.users.find(u => u.username === username)) { document.getElementById('registerUsernameError').textContent = 'Username sudah terdaftar'; document.getElementById('registerUsernameError').classList.add('show'); isValid = false; }
+      if (!phone || phone.length < 10) { document.getElementById('registerPhoneError').textContent = 'Nomor telepon tidak valid'; document.getElementById('registerPhoneError').classList.add('show'); isValid = false; }
+      if (!password || password.length < 6) { document.getElementById('registerPasswordError').textContent = 'Password minimal 6 karakter'; document.getElementById('registerPasswordError').classList.add('show'); isValid = false; }
+      if (password !== passwordConfirm) { document.getElementById('registerPasswordConfirmError').textContent = 'Password tidak cocok'; document.getElementById('registerPasswordConfirmError').classList.add('show'); isValid = false; }
+      if (!isValid) return;
+
+      const newUser = { id: appState.users.length + 1, name, email, username, password, phone, role: 'customer', points: 0, pickups: [] };
+      appState.users.push(newUser);
+      appState.currentUser = newUser;
+      appState.currentRole = 'customer';
+      showToast(`✅ Akun "${username}" berhasil dibuat! Selamat datang, ${name}!`, 'success');
+      document.getElementById('registerCustomerContainer').classList.remove('active');
+      document.getElementById('customerDashboard').classList.add('active');
+      updateCustomerDashboard();
+    });
+
+    function logout() {
+      appState.currentUser = null;
+      appState.currentRole = 'customer';
+      document.getElementById('customerDashboard').classList.remove('active');
+      document.getElementById('adminDashboard').classList.remove('active');
+      document.getElementById('loginCustomerContainer').classList.add('active');
+      document.getElementById('loginCustomerForm').reset();
+      document.getElementById('loginAdminForm').reset();
+      document.getElementById('registerCustomerForm').reset();
+      showToast('✅ Logout berhasil. Sampai jumpa!', 'success');
+    }
+
+    function updateCustomerDashboard() {
+      const user = appState.currentUser;
+      document.getElementById('customerAvatar').textContent = user.name.charAt(0).toUpperCase();
+      document.getElementById('customerDisplayName').textContent = user.name;
+      const userPickups = appState.pickups.filter(p => p.userId === user.id);
+      const completedPickups = userPickups.filter(p => p.status === 'Selesai');
+      document.getElementById('customerPoints').textContent = user.points.toLocaleString('id-ID');
+      document.getElementById('customerCashValue').textContent = `Rp ${(user.points * 10).toLocaleString('id-ID')}`;
+      document.getElementById('customerPickupsDone').textContent = completedPickups.length;
+      renderCustomerHistory();
+    }
+
+    function renderCustomerHistory() {
+      const user = appState.currentUser;
+      const userPickups = appState.pickups.filter(p => p.userId === user.id);
+      const tbody = document.getElementById('customerHistoryBody');
+      if (userPickups.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--gray-500);">Belum ada riwayat pickup. Mulai dengan membuat permintaan pickup!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = userPickups.map(pickup => `
+        <tr>
+          <td><strong>${pickup.id}</strong></td>
+          <td>${pickup.wasteType}</td>
+          <td>${pickup.weight} Kg</td>
+          <td>${pickup.address}</td>
+          <td>${pickup.status === 'Selesai' ? `<strong>+${pickup.pointsEarned}</strong>` : `<span style="color: var(--gray-500);">est. +${Math.floor(pickup.weight * 500)}</span>`}</td>
+          <td>${pickup.status === 'Selesai' ? '<span class="badge badge-success">✓ Selesai</span>' : '<span class="badge badge-warning">⏳ Menunggu</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('customerPickupForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const user = appState.currentUser;
+      const wasteType = document.getElementById('wasteType').value;
+      const weight = parseFloat(document.getElementById('wasteWeight').value);
+      const address = document.getElementById('pickupAddress').value;
+      const notes = document.getElementById('pickupNotes').value;
+      if (!wasteType || !weight || !address) { showToast('⚠️ Semua field yang diperlukan harus diisi!', 'error'); return; }
+
+      const newPickup = {
+        id: 'TL-' + Math.floor(1000 + Math.random() * 9000),
+        userId: user.id,
+        userName: user.name,
+        wasteType, weight, address, notes,
+        status: 'Menunggu',
+        createdAt: new Date().toLocaleTimeString('id-ID'),
+        pointsEarned: 0
+      };
+      appState.pickups.push(newPickup);
+      showToast(`✅ Permintaan pickup ${newPickup.id} berhasil dikirim!`, 'success');
+      document.getElementById('customerPickupForm').reset();
+      renderCustomerHistory();
+      updateAdminDashboard();
+    });
+
+    function requestCashExchange() {
+      const user = appState.currentUser;
+      if (user.points < 1000) { showToast('⚠️ Minimal 1.000 poin untuk penukaran tunai!', 'error'); return; }
+      const confirmation = confirm(`Anda akan menukar ${user.points.toLocaleString('id-ID')} poin dengan Rp ${(user.points * 10).toLocaleString('id-ID')}.\n\n⚠️ PENTING:\nPenukaran WAJIB dilakukan TATAP MUKA dengan petugas TrashLink untuk verifikasi.\n\nLanjutkan?`);
+      if (!confirmation) return;
+
+      const newCodRequest = {
+        id: 'EX-' + Math.floor(100 + Math.random() * 900),
+        userId: user.id,
+        userName: user.name,
+        points: user.points,
+        cash: user.points * 10,
+        status: 'Menunggu Pertemuan',
+        createdAt: new Date().toLocaleTimeString('id-ID')
+      };
+      appState.codRequests.push(newCodRequest);
+      user.points = 0;
+      showToast('✅ Permintaan penukaran tunai berhasil dibuat!', 'success');
+      updateCustomerDashboard();
+      updateAdminDashboard();
+    }
+
+    function updateAdminDashboard() {
+      const pendingPickups = appState.pickups.filter(p => p.status === 'Menunggu').length;
+      const totalPoints = appState.users.reduce((sum, u) => sum + u.points, 0);
+      const codCount = appState.codRequests.length;
+      const totalWeight = appState.pickups.reduce((sum, p) => sum + p.weight, 0);
+      document.getElementById('adminPendingCount').textContent = pendingPickups;
+      document.getElementById('adminTotalPoints').textContent = totalPoints.toLocaleString('id-ID');
+      document.getElementById('adminCodCount').textContent = codCount;
+      document.getElementById('adminTotalWeight').textContent = totalWeight.toFixed(1);
+      renderAdminPickupTable();
+      renderAdminCodTable();
+    }
+
+    function renderAdminPickupTable() {
+      const pendingPickups = appState.pickups.filter(p => p.status === 'Menunggu');
+      const tbody = document.getElementById('adminPickupTableBody');
+      if (pendingPickups.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align: center; padding: 2rem;">Tidak ada pickup pending. Sistem siaga.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = pendingPickups.map(pickup => `
+        <tr>
+          <td><strong>${pickup.userName}</strong></td>
+          <td><small>${appState.users.find(u => u.id === pickup.userId)?.phone || '-'}<br>${pickup.address}</small></td>
+          <td><span class="badge badge-warning" style="background: #dbeafe; color: #1e40af;">${pickup.wasteType}</span></td>
+          <td><strong>${pickup.weight} Kg</strong></td>
+          <td><button class="btn-action btn-action-primary" onclick="adminApprovePickup('${pickup.id}')">✔️ Selesaikan & Beri Poin</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function adminApprovePickup(pickupId) {
+      const pickup = appState.pickups.find(p => p.id === pickupId);
+      if (!pickup) return;
+      const confirmation = confirm(`Konfirmasi penyelesaian pickup ${pickupId} milik ${pickup.userName}?`);
+      if (!confirmation) return;
+      pickup.status = 'Selesai';
+      pickup.pointsEarned = Math.floor(pickup.weight * 500);
+      const user = appState.users.find(u => u.id === pickup.userId);
+      if (user) user.points += pickup.pointsEarned;
+      showToast(`✅ Pickup ${pickupId} selesai! +${pickup.pointsEarned} poin untuk ${pickup.userName}`, 'success');
+      updateAdminDashboard();
+    }
+
+    function renderAdminCodTable() {
+      const tbody = document.getElementById('adminCodTableBody');
+      if (appState.codRequests.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; padding: 2rem;">Kosong. Belum ada pengajuan penukaran dari pelanggan.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = appState.codRequests.map((req, idx) => `
+        <tr>
+          <td>${req.createdAt}</td>
+          <td><strong>${req.userName}</strong></td>
+          <td>🪙 ${req.points.toLocaleString('id-ID')}</td>
+          <td style="color: var(--primary); font-weight: 700;">Rp ${req.cash.toLocaleString('id-ID')}</td>
+          <td><span class="badge" style="background: #fef3c7; color: #92400e;">🤝 Wajib Tatap Muka</span></td>
+          <td><button class="btn-action btn-action-primary" onclick="adminProcessCod(${idx})">💵 Selesaikan</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function adminProcessCod(index) {
+      const req = appState.codRequests[index];
+      const confirmation = confirm(`Apakah Anda sudah bertemu & menyerahkan Rp ${req.cash.toLocaleString('id-ID')} tunai kepada ${req.userName}?`);
+      if (!confirmation) return;
+      appState.codRequests.splice(index, 1);
+      showToast(`💰 Penukaran tunai untuk ${req.userName} selesai!`, 'success');
+      updateAdminDashboard();
+    }
+  </script>
+</body>
+</html>
